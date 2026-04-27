@@ -1,0 +1,574 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'boxicons/css/boxicons.min.css' %}">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <title>FinTrack | Personal Finance Manager</title>
+    <style>
+        :root {
+            --primary: #10b981;  /* Emerald green - finance color */
+            --primary-dark: #059669;
+            --primary-light: #a7f3d0;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #9ca3af;
+            --income: #10b981;  /* Green for income */
+            --expense: #ef4444; /* Red for expenses */
+            --border-radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: #f3f4f6;
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.05) 0%, rgba(16, 185, 129, 0.05) 90%);
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 1200px;
+            padding: 2rem;
+        }
+
+        /* Navigation */
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-logo i {
+            font-size: 1.75rem;
+            color: var(--primary);
+        }
+
+        .nav-logo p {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-button {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.25rem;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .white-btn {
+            background-color: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn:not(.white-btn) {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-menu-btn {
+            display: none;
+            font-size: 1.5rem;
+            color: var(--dark);
+            cursor: pointer;
+        }
+
+        /* Form Box */
+        .form-box {
+            display: flex;
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            min-height: 600px;
+        }
+
+        .form-container {
+            flex: 1;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-image {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-image::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background-image: radial-gradient(circle, rgba(255,255,255,0.2) 1px, transparent 1px);
+            background-size: 20px 20px;
+            transform: rotate(30deg);
+            opacity: 0.3;
+        }
+
+        .form-image-content {
+            max-width: 400px;
+            z-index: 1;
+        }
+
+        .form-image h2 {
+            font-size: 1.75rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .form-image p {
+            opacity: 0.9;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .finance-preview {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-top: 2rem;
+        }
+
+        .finance-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed rgba(255,255,255,0.3);
+        }
+
+        .finance-item:last-child {
+            border-bottom: none;
+        }
+
+        .income {
+            color: var(--income);
+        }
+
+        .expense {
+            color: var(--expense);
+        }
+
+        /* Form Elements */
+        .top {
+            margin-bottom: 2.5rem;
+        }
+
+        .top span {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .top span a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .top header {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-top: 0.5rem;
+            color: var(--dark);
+            position: relative;
+            display: inline-block;
+        }
+
+        .top header::after {
+            content: "";
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 40px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .two-forms {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .two-forms .input-box {
+            flex: 1;
+        }
+
+        .input-box {
+            position: relative;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 1px solid #e5e7eb;
+            border-radius: var(--border-radius);
+            font-size: 0.95rem;
+            transition: var(--transition);
+            background-color: #f9fafb;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+            background-color: white;
+        }
+
+        .input-field::placeholder {
+            color: var(--gray);
+            opacity: 0.7;
+        }
+
+        .input-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .submit {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1rem;
+            box-shadow: var(--shadow);
+            margin-top: 0.5rem;
+        }
+
+        .submit:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .two-col {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .two-col .one {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .two-col .two a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        input[type="checkbox"] {
+            accent-color: var(--primary);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        /* Form States */
+        .login-container, .register-container {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .form-image {
+                display: none;
+            }
+            
+            .nav-button {
+                display: none;
+            }
+            
+            .nav-menu-btn {
+                display: block;
+            }
+            
+            .nav.responsive {
+                position: relative;
+            }
+            
+            .nav.responsive .nav-button {
+                display: flex;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                right: 0;
+                background-color: white;
+                padding: 1rem;
+                border-radius: var(--border-radius);
+                box-shadow: var(--shadow);
+                z-index: 10;
+                width: 200px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .wrapper {
+                padding: 1rem;
+            }
+            
+            .form-container {
+                padding: 2rem 1.5rem;
+            }
+            
+            .two-forms {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+ <div class="wrapper">
+    <nav class="nav">
+        <div class="nav-logo">
+            <i class='bx bx-line-chart'></i>
+            <p>FinTrack</p>
+        </div>
+        <div class="nav-button">
+            <button class="btn white-btn" id="loginBtn" onclick="login()">Sign In</button>
+            <button class="btn" id="registerBtn" onclick="register()">Sign Up</button>
+        </div>
+        <div class="nav-menu-btn">
+            <i class="bx bx-menu" onclick="myMenuFunction()"></i>
+        </div>
+    </nav>
+
+    <div class="form-box">
+        <!-- Form Image Section -->
+        <div class="form-image">
+            <div class="form-image-content">
+                <h2>Take Control of Your Money</h2>
+                <p>FinTrack helps you monitor income and expenses effortlessly. Visualize your spending patterns and achieve your financial goals.</p>
+                
+                <div class="finance-preview">
+                    <div class="finance-item">
+                        <span>Salary</span>
+                        <span class="income">+ $3,200.00</span>
+                    </div>
+                    <div class="finance-item">
+                        <span>Groceries</span>
+                        <span class="expense">- $156.40</span>
+                    </div>
+                    <div class="finance-item">
+                        <span>Rent</span>
+                        <span class="expense">- $900.00</span>
+                    </div>
+                    <div class="finance-item">
+                        <span>Freelance Work</span>
+                        <span class="income">+ $450.00</span>
+                    </div>
+                    <div class="finance-item" style="font-weight: 600; margin-top: 0.5rem;">
+                        <span>Monthly Balance</span>
+                        <span class="income">+ $2,593.60</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!------------------- login form -------------------------->
+        <div class="form-container">
+            <div class="login-container active" id="login">
+                <div class="top">
+                    <span>New to FinTrack? <a href="#" onclick="register()">Create account</a></span>
+                    <header>Welcome Back</header>
+                </div>
+                <form action="/login" method="post">
+                    {% csrf_token %}
+                    <div class="input-box">
+                        <input type="email" class="input-field" placeholder="Email" name="email" required>
+                        <i class="bx bx-envelope"></i>
+                    </div>
+                    <div class="input-box">
+                        <input type="password" class="input-field" placeholder="Password" name="password" required>
+                        <i class="bx bx-lock-alt"></i>
+                    </div>
+                    <div class="input-box">
+                        <input type="submit" class="submit" value="Sign In">
+                    </div>
+                </form>
+                <div class="two-col">
+                    <div class="one">
+                        <input type="checkbox" id="login-check">
+                        <label for="login-check"> Remember Me</label>
+                    </div>
+                    <div class="two">
+                        <label><a href="#">Forgot password?</a></label>
+                    </div>
+                </div>
+                <div class="social-auth" style="margin-top: 2rem; text-align: center;">
+                    <p style="color: var(--gray); font-size: 0.9rem; margin-bottom: 1rem;">Or sign in with</p>
+                    <div style="display: flex; justify-content: center; gap: 1rem;">
+                        <button style="background: none; border: 1px solid #e5e7eb; padding: 0.5rem; border-radius: 8px; cursor: pointer;">
+                            <i class="bx bxl-google" style="font-size: 1.5rem; color: #db4437;"></i>
+                        </button>
+                        <button style="background: none; border: 1px solid #e5e7eb; padding: 0.5rem; border-radius: 8px; cursor: pointer;">
+                            <i class="bx bxl-apple" style="font-size: 1.5rem; color: #000;"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!------------------- registration form -------------------------->
+            <div class="register-container" id="register">
+                <div class="top">
+                    <span>Already have an account? <a href="#" onclick="login()">Sign in</a></span>
+                    <header>Get Started</header>
+                </div>
+                <form action="/signup" method="post">
+                    {% csrf_token %}
+                    <div class="two-forms">
+                        <div class="input-box">
+                            <input type="text" class="input-field" placeholder="First Name" name="first_name" required>
+                            <i class="bx bx-user"></i>
+                        </div>
+                        <div class="input-box">
+                            <input type="text" class="input-field" placeholder="Last Name" name="last_name" required>
+                            <i class="bx bx-user"></i>
+                        </div>
+                    </div>
+                    <div class="input-box">
+                        <input type="email" class="input-field" placeholder="Email" name="email" required>
+                        <i class="bx bx-envelope"></i>
+                    </div>
+                    <div class="input-box">
+                        <input type="password" class="input-field" placeholder="Password" name="password" required>
+                        <i class="bx bx-lock-alt"></i>
+                    </div>
+                    <div class="input-box">
+                        <input type="submit" class="submit" value="Create Account">
+                    </div>
+                </form>
+                <div class="two-col">
+                    <div class="one">
+                        <input type="checkbox" id="register-check" required>
+                        <label for="register-check"> I agree to the <a href="#">Terms</a></label>
+                    </div>
+                </div>
+                <div class="password-requirements" style="margin-top: 1rem; color: var(--gray); font-size: 0.8rem;">
+                    <p>Password must contain:</p>
+                    <ul style="list-style: none; padding-left: 0; margin-top: 0.5rem;">
+                        <li style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                            <i class="bx bx-check" style="color: var(--primary);"></i>
+                            <span>At least 8 characters</span>
+                        </li>
+                        <li style="display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="bx bx-check" style="color: var(--primary);"></i>
+                            <span>One special character</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>   
+
+<script>
+    function myMenuFunction() {
+        var nav = document.querySelector(".nav");
+        if (nav.className === "nav") {
+            nav.className += " responsive";
+        } else {
+            nav.className = "nav";
+        }
+    }
+
+    function login() {
+        document.getElementById("login").classList.add("active");
+        document.getElementById("register").classList.remove("active");
+        document.getElementById("loginBtn").classList.remove("white-btn");
+        document.getElementById("registerBtn").classList.add("white-btn");
+    }
+
+    function register() {
+        document.getElementById("register").classList.add("active");
+        document.getElementById("login").classList.remove("active");
+        document.getElementById("registerBtn").classList.remove("white-btn");
+        document.getElementById("loginBtn").classList.add("white-btn");
+    }
+
+    // Initialize with login form active
+    document.addEventListener('DOMContentLoaded', function() {
+        login();
+    });
+</script>
+
+</body>
+</html>
